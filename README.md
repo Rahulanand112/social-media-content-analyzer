@@ -2,7 +2,7 @@
 
 Upload a PDF or a scanned image of a social media post. The app extracts the text — through the PDF's text layer or OCR — and returns a concrete critique of how likely the post is to earn engagement, plus a rewritten version you can paste straight into the platform.
 
-**Live app:** _<add your deployment URL here>_
+**Live app:** https://social-media-content-analyzer-two-ashen.vercel.app/
 
 ---
 
