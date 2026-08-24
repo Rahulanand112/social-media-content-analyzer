@@ -1,23 +1,373 @@
 @import "tailwindcss";
 
-@theme {
-  --color-ink: #0d1117;
-  --color-surface: #ffffff;
-  --color-muted: #f6f7f9;
-  --color-line: #e3e6ea;
-  --color-accent: #4f46e5;
+/* ============================================================
+   Theme tokens
+
+   Light is the base. Dark is applied two ways so all three
+   viewer states resolve correctly: an explicit choice stamps
+   data-theme on <html>, and "system" stamps nothing, where only
+   prefers-color-scheme separates the two.
+   ============================================================ */
+
+:root {
+  --bg: #f7f8fb;
+  --bg-tint: rgba(67, 56, 202, 0.07);
+  --surface: #ffffff;
+  --surface-2: #f1f3f9;
+  --surface-3: #e9ecf5;
+  --border: #e2e6f0;
+  --border-strong: #ccd2e3;
+  --text: #10131c;
+  --text-dim: #545c70;
+  --text-faint: #858da2;
+
+  --accent: #4338ca;
+  --accent-hover: #372fb0;
+  --accent-soft: #eeedfd;
+  --accent-on: #ffffff;
+
+  --ok: #067a52;
+  --ok-soft: #e2f5ec;
+  --ok-border: #a9dfc8;
+  --warn: #8a5a00;
+  --warn-soft: #fdf2dc;
+  --warn-border: #f0d5a0;
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  --danger-border: #f5bdb8;
+
+  --ring-track: #e6e9f2;
+  --shadow-sm: 0 1px 2px rgba(16, 19, 28, 0.05);
+  --shadow-md: 0 1px 3px rgba(16, 19, 28, 0.06), 0 12px 28px -18px rgba(16, 19, 28, 0.24);
+  --shadow-lg: 0 2px 6px rgba(16, 19, 28, 0.07), 0 24px 48px -28px rgba(16, 19, 28, 0.3);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Instrument Sans has more character than the usual UI grotesques; JetBrains
+     Mono carries every number so figures line up in columns. Both degrade to
+     solid system stacks if the stylesheet never arrives. */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0c12;
+    --bg-tint: rgba(139, 140, 247, 0.1);
+    --surface: #12151f;
+    --surface-2: #1a1e2b;
+    --surface-3: #232839;
+    --border: #262c3c;
+    --border-strong: #384157;
+    --text: #eceff7;
+    --text-dim: #a2abc0;
+    --text-faint: #6b7488;
+
+    --accent: #8b8cf7;
+    --accent-hover: #a3a4f9;
+    --accent-soft: #1d1d38;
+    --accent-on: #0a0c12;
+
+    --ok: #40cf9a;
+    --ok-soft: #0d2a20;
+    --ok-border: #1d5943;
+    --warn: #e5a94f;
+    --warn-soft: #2b2211;
+    --warn-border: #5a4620;
+    --danger: #f97066;
+    --danger-soft: #2c1414;
+    --danger-border: #5e2420;
+
+    --ring-track: #232839;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.5), 0 12px 28px -18px rgba(0, 0, 0, 0.8);
+    --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.5), 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0a0c12;
+  --bg-tint: rgba(139, 140, 247, 0.1);
+  --surface: #12151f;
+  --surface-2: #1a1e2b;
+  --surface-3: #232839;
+  --border: #262c3c;
+  --border-strong: #384157;
+  --text: #eceff7;
+  --text-dim: #a2abc0;
+  --text-faint: #6b7488;
+
+  --accent: #8b8cf7;
+  --accent-hover: #a3a4f9;
+  --accent-soft: #1d1d38;
+  --accent-on: #0a0c12;
+
+  --ok: #40cf9a;
+  --ok-soft: #0d2a20;
+  --ok-border: #1d5943;
+  --warn: #e5a94f;
+  --warn-soft: #2b2211;
+  --warn-border: #5a4620;
+  --danger: #f97066;
+  --danger-soft: #2c1414;
+  --danger-border: #5e2420;
+
+  --ring-track: #232839;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.5), 0 12px 28px -18px rgba(0, 0, 0, 0.8);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.5), 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: linear-gradient(180deg, #f8f9fb 0%, #f2f4f8 100%);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  margin: 0;
   min-height: 100vh;
-  color: var(--color-ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Theme swaps shouldn't flash — ease the ground and the type. */
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* A single soft light source behind the hero. Fixed, so it doesn't
+   travel with scroll and never competes with the content. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(46rem 30rem at 50% -8rem, var(--bg-tint), transparent 70%),
+    radial-gradient(28rem 22rem at 88% 12%, var(--bg-tint), transparent 72%);
+  opacity: 0.9;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-2%, 1.5%, 0) scale(1.06);
+  }
+}
+
+/* ============================================================
+   Motion
+   Entrances share one easing so the page reads as one system.
+   Stagger is driven by a --d custom property set per element.
+   ============================================================ */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.rise {
+  animation: rise 0.6s var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.fade {
+  animation: fade 0.5s ease both;
+  animation-delay: var(--d, 0ms);
+}
+
+.scale-in {
+  animation: scale-in 0.45s var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.spin {
+  animation: spin 0.7s linear infinite;
+}
+
+.pulse-soft {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
+
+/* Sweeping highlight used on the progress bar while work is in flight. */
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* ============================================================
+   Components
+   ============================================================ */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out),
+    border-color 0.25s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 11px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease-out), background-color 0.18s ease,
+    border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-on);
+  padding: 0.7rem 1.15rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: 0 4px 14px -4px var(--accent);
+}
+
+.btn-ghost {
+  background: var(--surface);
+  color: var(--text-dim);
+  border-color: var(--border);
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8rem;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.field {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--text);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+
+/* Scrollbars inside panels, so a dark page doesn't get a light gutter. */
+textarea,
+.scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -25,6 +375,12 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ambient {
+    animation: none;
   }
 }

@@ -2,7 +2,7 @@
 
 Upload a PDF or a scanned image of a social media post. The app extracts the text — through the PDF's text layer or OCR — and returns a concrete critique of how likely the post is to earn engagement, plus a rewritten version you can paste straight into the platform.
 
-**Live app:** https://social-media-content-analyzer-two-ashen.vercel.app/
+**Live app:** _<add your deployment URL here>_
 
 ---
 
@@ -14,6 +14,10 @@ Upload a PDF or a scanned image of a social media post. The app extracts the tex
    - *Images* go through Tesseract OCR (WASM) with a live progress bar and a reported confidence score.
 3. **Review and correct** — the extracted text lands in an editable box. OCR is never perfect, and the analysis runs on whatever is in that box.
 4. **Analyse** — pick the target platform, then get an engagement score, measured signals, ranked suggestions, hashtag recommendations, alternative opening lines, and a full rewrite.
+
+The interface ships light and dark themes with a toggle (defaulting to the system
+preference and remembered per browser), and a **Try a sample post** button so the app can be
+evaluated without hunting for a test file.
 
 ---
 
@@ -71,6 +75,8 @@ src/
     Dropzone.tsx          Drag-and-drop + file picker, keyboard accessible
     AnalysisReport.tsx    Score, suggestions, hashtags, rewrite
     MetricsPanel.tsx      Measured signals grid
+    ScoreRing.tsx         Animated score dial
+    ThemeToggle.tsx       Light/dark switch, persisted per browser
   lib/
     extract/pdf.ts        Layout-preserving PDF text extraction
     extract/ocr.ts        Tesseract OCR with progress reporting
@@ -93,6 +99,17 @@ scripts/                  Build-time asset copying (pdf.js worker, Tesseract eng
 **The app degrades instead of erroring.** No API key, a timeout, or a rate limit all fall through to the heuristic analyser with a visible notice. A rejected key is surfaced as a real error instead, because that is a configuration problem the operator has to fix — and it is detected by inspecting the response body rather than the status code, since providers answer a bad key with 400 as readily as 401.
 
 **Tesseract's engine is self-hosted.** `tesseract.js` defaults to pulling its worker, WASM core, and language model from a public CDN — an uncontrolled runtime dependency that fails hard when the CDN is blocked. `scripts/copy-ocr-assets.mjs` copies all three out of `node_modules` at build time and the app serves them itself.
+
+**Theming is token-level, not class-level.** Every colour is a CSS custom property redefined
+in three places — the base `:root`, a `prefers-color-scheme` block, and an explicit
+`[data-theme]` block — so the page resolves correctly whether the viewer has chosen a theme or
+is following their system. An inline script applies the stored choice before first paint,
+which is what stops the light-to-dark flash on load. Motion is defined once as a shared easing
+and a `--d` stagger property, and the whole system is disabled under `prefers-reduced-motion`.
+
+**Fonts are linked, not bundled through `next/font`.** `next/font/google` fetches at build
+time, which makes a deploy fail outright if Google Fonts is unreachable. A stylesheet link
+degrades to the fallback stack instead.
 
 **Model output is normalised before it reaches the UI.** `lib/llm.ts` strips stray markdown fences, clamps the score, and coerces unknown severity/category values to safe defaults, so a malformed response degrades a field rather than crashing the page.
 
